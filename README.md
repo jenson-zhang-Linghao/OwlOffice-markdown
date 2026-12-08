@@ -1,6 +1,6 @@
 # 墨页 Inkpage｜Markdown 编辑器
 
-[English documentation](README.en.md)
+[在线 Demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/) · [English demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/en/) · [English documentation](README.en.md)
 
 墨页是一款中英文双语浏览器 Markdown 编辑器。可以对照实时预览编写源码，也可以在所见即所得（WYSIWYG）模式中直接编辑排版后的文档。两种模式共用同一份 Markdown，适合写项目文档、会议纪要和日常笔记。
 
@@ -66,6 +66,8 @@ npm run preview
 构建会执行 TypeScript 类型检查，并将静态文件和第三方许可声明写入 `dist/`。`npm run preview` 可在本地查看生产构建。
 
 ## 公开部署与检索
+
+本仓库的 [GitHub Pages 部署工作流](.github/workflows/pages.yml)会在 `main` 分支推送后更新 Demo，并用 Pages 提供的正式网址生成检索元数据。
 
 中文入口位于站点根路径，英文入口位于 `en/`。两页都包含静态可读的产品简介、各自的标题、搜索描述和社交分享元数据。部署时使用实际公开网址，包含子路径（如有）。
 

@@ -1,6 +1,6 @@
 # Inkpage Markdown Editor
 
-[中文文档](README.md)
+[Live demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/en/) · [中文 Demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/) · [中文文档](README.md)
 
 Inkpage (墨页) is a bilingual Markdown editor for the browser. Write Markdown next to a live preview, or edit the formatted page directly in WYSIWYG mode. Both modes work with the same Markdown document.
 
@@ -66,6 +66,8 @@ npm run preview
 The build checks TypeScript and writes static files and third-party license notices to `dist/`. The preview command serves that production build locally.
 
 ## Public deployment and search
+
+The repository's [GitHub Pages workflow](.github/workflows/pages.yml) updates the demo on pushes to `main` and uses the Pages site URL to generate search metadata.
 
 The Chinese page uses the site root, and the English page uses `en/`. Both pages include an HTML product description, a localized title and search description, and Open Graph metadata. Use the actual public base URL, including a subdirectory if the site has one.
 
