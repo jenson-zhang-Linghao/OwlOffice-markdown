@@ -63,7 +63,7 @@ export function renderShell() {
   return `
   <header class="app-header">
     <div class="header-brand">
-      <h1 class="brand"><span class="brand-mark">${icon('FileText')}</span><span data-text="brand"></span></h1>
+      <h1 class="brand" data-label="brand"><span class="brand-mark">${icon('FileText')}</span></h1>
       <a id="language-switch" class="language-switch" data-label="language" data-tooltip="language"></a>
     </div>
     <div class="document-title">

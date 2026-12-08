@@ -43,7 +43,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 }
 
 .header-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.brand { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 750; font-size: 16px; letter-spacing: -.04em; white-space: nowrap; }
+.brand { margin: 0; }
 .language-switch { padding: 3px 5px; border-radius: 4px; color: var(--accent-deep); font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .language-switch:hover { background: var(--accent-light); }
 .language-switch:focus-visible { outline: 2px solid #438a73; outline-offset: 1px; }
@@ -380,7 +380,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 @media (max-width: 680px) {
   .app-header { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0 8px; gap: 6px; min-height: 30px; }
   .header-brand { gap: 3px; }
-  .brand { gap: 5px; font-size: 16px; }
   .brand-mark { border-radius: 6px; }
   .brand-mark svg { width: 15px; height: 15px; }
   .quick-actions, .quick-history { gap: 0; }
