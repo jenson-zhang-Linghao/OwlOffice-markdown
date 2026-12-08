@@ -1,6 +1,8 @@
 {
   "name": "inkpage-markdown",
   "version": "0.1.0",
+  "description": "Inkpage (墨页) is a bilingual Markdown editor with live preview, WYSIWYG editing, and local drafts.",
+  "keywords": ["markdown", "markdown-editor", "wysiwyg", "live-preview", "codemirror", "tiptap"],
   "private": true,
   "type": "module",
   "scripts": {

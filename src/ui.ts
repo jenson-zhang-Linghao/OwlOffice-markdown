@@ -5,6 +5,7 @@ import {
   Table2, Undo2, WrapText, X,
 } from 'lucide-static'
 import { headingLevels } from './headings'
+import type { Copy, TextKey } from './i18n'
 
 const icons = {
   Bold, Check, ChevronDown, Code, CodeXml, Columns2, Download, Eye,
@@ -17,7 +18,7 @@ export type Mode = 'split' | 'rich'
 
 type Tool = {
   action: string
-  label: string
+  label: TextKey
   icon: keyof typeof icons
   text?: boolean
   pressed?: boolean
@@ -30,116 +31,126 @@ function icon(name: keyof typeof icons) {
 
 function button({ action, label, icon: name, text, pressed, className = '' }: Tool) {
   return `<button type="button" class="tool ${className}" data-action="${action}"
-    aria-label="${label}" title="${label}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>
-    ${icon(name)}${text ? `<span>${label}</span>` : ''}</button>`
+    data-label="${label}" data-tooltip="${label}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>
+    ${icon(name)}${text ? `<span data-text="${label}"></span>` : ''}</button>`
 }
 
 const history = [
-  { action: 'undo', label: '撤销', icon: 'Undo2' },
-  { action: 'redo', label: '重做', icon: 'Redo2' },
+  { action: 'undo', label: 'undo', icon: 'Undo2' },
+  { action: 'redo', label: 'redo', icon: 'Redo2' },
 ] satisfies Tool[]
 
 const formats = [
-  { action: 'bold', label: '粗体', icon: 'Bold' },
-  { action: 'italic', label: '斜体', icon: 'Italic' },
-  { action: 'strike', label: '删除线', icon: 'Strikethrough' },
-  { action: 'code', label: '行内代码', icon: 'Code' },
-  { action: 'bullet', label: '项目符号', icon: 'List' },
-  { action: 'ordered', label: '编号列表', icon: 'ListOrdered' },
-  { action: 'task', label: '任务列表', icon: 'ListTodo' },
-  { action: 'quote', label: '引用', icon: 'Quote' },
+  { action: 'bold', label: 'bold', icon: 'Bold' },
+  { action: 'italic', label: 'italic', icon: 'Italic' },
+  { action: 'strike', label: 'strike', icon: 'Strikethrough' },
+  { action: 'code', label: 'code', icon: 'Code' },
+  { action: 'bullet', label: 'bullet', icon: 'List' },
+  { action: 'ordered', label: 'ordered', icon: 'ListOrdered' },
+  { action: 'task', label: 'task', icon: 'ListTodo' },
+  { action: 'quote', label: 'quote', icon: 'Quote' },
 ] satisfies Tool[]
 
 const insertTools = [
-  { action: 'link', label: '链接', icon: 'Link2' },
-  { action: 'image', label: '图片', icon: 'Image' },
-  { action: 'table', label: '表格', icon: 'Table2' },
-  { action: 'codeblock', label: '代码块', icon: 'CodeXml' },
-  { action: 'rule', label: '分隔线', icon: 'Minus' },
+  { action: 'link', label: 'link', icon: 'Link2' },
+  { action: 'image', label: 'image', icon: 'Image' },
+  { action: 'table', label: 'table', icon: 'Table2' },
+  { action: 'codeblock', label: 'codeBlock', icon: 'CodeXml' },
+  { action: 'rule', label: 'divider', icon: 'Minus' },
 ] satisfies Tool[]
 
 export function renderShell() {
   return `
   <header class="app-header">
-    <div class="brand">
-      <span class="brand-mark">${icon('FileText')}</span>
-      <span>墨页</span>
+    <div class="header-brand">
+      <h1 class="brand"><span class="brand-mark">${icon('FileText')}</span><span data-text="brand"></span></h1>
+      <a id="language-switch" class="language-switch" data-label="language" data-tooltip="language"></a>
     </div>
     <div class="document-title">
-      <input id="filename" type="text" aria-label="文件名称" spellcheck="false" maxlength="150" />
+      <input id="filename" type="text" data-label="fileName" spellcheck="false" maxlength="150" />
       <span class="file-extension">.md</span>
     </div>
-    <div class="quick-actions" role="group" aria-label="快捷操作">
+    <div class="quick-actions" role="group" data-label="quickActions">
       <div class="quick-history">${history.map(button).join('')}</div>
-      ${button({ action: 'new', label: '新建文档', icon: 'FilePlus2' })}
-      ${button({ action: 'open', label: '打开文件', icon: 'FolderOpen' })}
-      ${button({ action: 'save', label: '保存为 Markdown', icon: 'Download', className: 'save-button' })}
+      ${button({ action: 'new', label: 'newDocument', icon: 'FilePlus2' })}
+      ${button({ action: 'open', label: 'openFile', icon: 'FolderOpen' })}
+      ${button({ action: 'save', label: 'saveFile', icon: 'Download', className: 'save-button' })}
     </div>
     <input id="file-input" type="file" accept=".md,.markdown,.mkd,.txt,text/markdown,text/plain" hidden />
   </header>
 
-  <section class="ribbon" aria-label="工具栏">
-    <div class="mode-switch" role="group" aria-label="编辑模式">
-      <button type="button" data-mode="split" aria-pressed="true">${icon('Columns2')}<span>左右对照</span></button>
-      <button type="button" data-mode="rich" aria-pressed="false">${icon('PenLine')}<span>所见即所得</span></button>
+  <section class="ribbon" data-label="toolbar">
+    <div class="mode-switch" role="group" data-label="mode">
+      <button type="button" data-mode="split" aria-pressed="true">${icon('Columns2')}<span data-text="split"></span></button>
+      <button type="button" data-mode="rich" aria-pressed="false">${icon('PenLine')}<span data-text="rich"></span></button>
     </div>
     ${formats.map(tool => button({ ...tool, pressed: false })).join('')}
     <div class="style-picker">
-      <select id="paragraph-style" aria-label="段落样式" title="段落样式">
-        <option value="" disabled hidden>段落样式</option>
-        <option value="paragraph">正文</option>
-        ${headingLevels.map(level => `<option value="heading${level}">标题 ${level}</option>`).join('')}
+      <select id="paragraph-style" data-label="paragraphStyle" data-tooltip="paragraphStyle">
+        <option value="" data-text="paragraphStyle" disabled hidden></option>
+        <option value="paragraph" data-text="paragraph"></option>
+        ${headingLevels.map(level => `<option value="heading${level}" data-heading="${level}"></option>`).join('')}
       </select>
       ${icon('ChevronDown')}
     </div>
     ${insertTools.map(tool => button({ ...tool, text: true })).join('')}
-    ${button({ action: 'line-numbers', label: '行号', icon: 'Hash', text: true, pressed: true })}
-    ${button({ action: 'wrap', label: '自动换行', icon: 'WrapText', text: true, pressed: true })}
+    ${button({ action: 'line-numbers', label: 'lineNumbers', icon: 'Hash', text: true, pressed: true })}
+    ${button({ action: 'wrap', label: 'lineWrap', icon: 'WrapText', text: true, pressed: true })}
   </section>
 
   <main class="workspace" id="workspace">
     <div class="split-workspace" id="split-workspace">
       <section class="pane source-pane" aria-labelledby="source-label">
-        <header class="pane-header"><span id="source-label">${icon('CodeXml')} Markdown 源码</span></header>
+        <header class="pane-header"><span id="source-label">${icon('CodeXml')}<span data-text="source"></span></span></header>
         <div class="source-host" id="source-host"></div>
       </section>
       <section class="pane preview-pane" aria-labelledby="preview-label">
-        <header class="pane-header"><span id="preview-label">${icon('Eye')} 实时预览</span></header>
+        <header class="pane-header"><span id="preview-label">${icon('Eye')}<span data-text="preview"></span></span></header>
         <div class="paper-scroll"><article class="paper prose" id="preview"></article></div>
       </section>
     </div>
-    <section class="pane rich-workspace" id="rich-workspace" aria-label="所见即所得" hidden>
+    <section class="pane rich-workspace" id="rich-workspace" data-label="rich" hidden>
       <div class="paper-scroll" id="rich-scroll"><div class="paper" id="rich-host"></div></div>
     </section>
   </main>
 
-  <footer class="status-bar" aria-label="文档状态">
+  <footer class="status-bar" data-label="documentStatus">
     <div class="status-document">
-      <span id="local-status">${icon('Check')} <span>已保存到本机</span></span>
+      <span id="local-status">${icon('Check')} <span></span></span>
       <span id="metrics"></span>
       <span id="cursor-position"></span>
     </div>
-    <div class="zoom-controls" role="group" aria-label="缩放">
-      ${button({ action: 'zoom-out', label: '缩小', icon: 'Minus' })}
-      <input id="zoom" type="range" min="70" max="150" step="5" value="100" aria-label="缩放比例" />
-      ${button({ action: 'zoom-in', label: '放大', icon: 'Plus' })}
-      <button type="button" id="zoom-value" data-action="zoom-reset" title="恢复实际大小">100%</button>
+    <div class="zoom-controls" role="group" data-label="zoom">
+      ${button({ action: 'zoom-out', label: 'zoomOut', icon: 'Minus' })}
+      <input id="zoom" type="range" min="70" max="150" step="5" value="100" data-label="zoomLevel" />
+      ${button({ action: 'zoom-in', label: 'zoomIn', icon: 'Plus' })}
+      <button type="button" id="zoom-value" data-action="zoom-reset" data-tooltip="zoomReset">100%</button>
     </div>
   </footer>
 
   <dialog id="media-dialog" class="media-dialog" aria-labelledby="media-heading">
     <form id="media-form">
-      <header><h2 id="media-heading"></h2>${button({ action: 'close-dialog', label: '关闭', icon: 'X' })}</header>
-      <label for="media-text" id="media-text-label">显示文字</label>
+      <header><h2 id="media-heading"></h2>${button({ action: 'close-dialog', label: 'close', icon: 'X' })}</header>
+      <label for="media-text" id="media-text-label"></label>
       <input id="media-text" type="text" />
-      <label for="media-url">地址</label>
+      <label for="media-url" data-text="url"></label>
       <input id="media-url" type="text" placeholder="https://…" required />
-      <p id="media-error" role="alert" hidden>请输入有效的网页地址。</p>
+      <p id="media-error" data-text="invalidUrl" role="alert" hidden></p>
       <div class="dialog-actions">
-        <button type="button" class="secondary-button" data-action="close-dialog">取消</button>
-        <button type="submit" class="primary-button">插入</button>
+        <button type="button" class="secondary-button" data-action="close-dialog" data-text="cancel"></button>
+        <button type="submit" class="primary-button" data-text="insert"></button>
       </div>
     </form>
   </dialog>
   <div id="announcement" class="announcement" role="status" hidden></div>`
+}
+
+export function translateShell(app: HTMLElement, copy: Copy) {
+  for (const element of app.querySelectorAll<HTMLElement>('[data-text], [data-label], [data-tooltip], [data-heading]')) {
+    const { text, label, tooltip, heading } = element.dataset
+    if (text) element.textContent = copy[text as TextKey]
+    if (label) element.setAttribute('aria-label', copy[label as TextKey])
+    if (tooltip) element.title = copy[tooltip as TextKey]
+    if (heading) element.textContent = copy.heading(Number(heading))
+  }
 }

@@ -1,6 +1,9 @@
-export const sampleName = '项目协作指南'
+import type { Language } from './i18n'
 
-export const sampleMarkdown = `# 项目协作指南
+export const samples: Record<Language, { name: string; markdown: string }> = {
+  'zh-CN': {
+    name: '项目协作指南',
+    markdown: `# 项目协作指南
 
 用一份文档对齐**目标、进度和决定**。
 
@@ -26,4 +29,36 @@ export const sampleMarkdown = `# 项目协作指南
 | --- | --- |
 | 准备 | 项目简报 |
 | 评审 | 第一版提案 |
-`
+`,
+  },
+  en: {
+    name: 'Project collaboration guide',
+    markdown: `# Project collaboration guide
+
+Keep **goals, progress, and decisions** in one document.
+
+---
+
+## Getting started
+
+- Start with the project context and what you plan to deliver.
+- Use a task list to assign work and track what is left.
+- Put decisions that need team input in a blockquote.
+
+> Give each task a clear owner.
+
+## This week's plan
+
+- [x] Confirm the project scope
+- [ ] Prepare a first draft
+- [ ] Schedule a team review
+
+## Milestones
+
+| Stage | Deliverable |
+| --- | --- |
+| Planning | Project brief |
+| Review | First proposal |
+`,
+  },
+}

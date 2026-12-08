@@ -3,9 +3,10 @@ import { EditorView } from '@codemirror/view'
 import type { Editor } from '@tiptap/core'
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
-import { sampleMarkdown, sampleName } from './sample'
-import { insertSourceBlock, insertSourceMedia, runSourceFormat, sourceHasFormat, sourceState, sourceViewOptions, syncSource } from './source-editor'
-import { renderShell, type Mode } from './ui'
+import { pageMetadata, translations, type Copy, type Language } from './i18n'
+import { samples } from './sample'
+import { insertSourceBlock, insertSourceMedia, localizeSource, runSourceFormat, sourceHasFormat, sourceState, sourceViewOptions, syncSource } from './source-editor'
+import { renderShell, translateShell, type Mode } from './ui'
 import './styles.css'
 
 type Document = {
@@ -22,9 +23,13 @@ type RichSession = {
 
 const storageKey = 'inkpage.document.v1'
 const previewMarkdown = new Marked({ gfm: true })
+let language: Language = document.documentElement.lang === 'en' ? 'en' : 'zh-CN'
+const appRoot = new URL(language === 'en' && !location.pathname.endsWith('/en') ? '../' : './', location.href)
+const languageUrls = { 'zh-CN': appRoot, en: new URL('en/', appRoot) }
+const getCopy = () => translations[language]
 
 function readDraft(): { document: Document; baseline: Document } {
-  const sample = { name: sampleName, markdown: sampleMarkdown }
+  const sample = samples[language]
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
     if (stored && typeof stored.document?.name === 'string' && typeof stored.document?.markdown === 'string') {
@@ -48,6 +53,7 @@ let richSession: RichSession | null = null
 let mediaKind: 'link' | 'image' = 'link'
 let previewRequest = 0
 let announcementTimeout = 0
+let announcement: ((copy: Copy) => string) | undefined
 let modeRequest = 0
 let sourceEnding = lineEnding(draft.markdown)
 let sourcePrefix = draft.markdown.startsWith('\uFEFF') ? '\uFEFF' : ''
@@ -66,6 +72,7 @@ const splitWorkspace = element('split-workspace')
 const richWorkspace = element('rich-workspace')
 const richHost = element('rich-host')
 const filename = element<HTMLInputElement>('filename')
+const languageSwitch = element<HTMLAnchorElement>('language-switch')
 const fileInput = element<HTMLInputElement>('file-input')
 const mediaDialog = element<HTMLDialogElement>('media-dialog')
 const mediaText = element<HTMLInputElement>('media-text')
@@ -93,23 +100,31 @@ function editableMarkdown() {
 }
 
 function persist() {
-  const label = localStatus.querySelector('span')
   try {
     localStorage.setItem(storageKey, JSON.stringify({ document: draft, baseline }))
     localStatus.classList.remove('status-unavailable')
-    if (label) label.textContent = '已保存到本机'
   } catch {
     localStatus.classList.add('status-unavailable')
-    if (label) label.textContent = '本机草稿不可用'
   }
+  updateStorageLabel()
 }
 
-function announce(message: string) {
+function updateStorageLabel() {
+  const label = localStatus.querySelector('span')
+  const copy = getCopy()
+  if (label) label.textContent = localStatus.classList.contains('status-unavailable') ? copy.storageUnavailable : copy.saved
+}
+
+function announce(message: (copy: Copy) => string) {
   const output = element('announcement')
-  output.textContent = message
+  announcement = message
+  output.textContent = message(getCopy())
   output.hidden = false
   window.clearTimeout(announcementTimeout)
-  announcementTimeout = window.setTimeout(() => { output.hidden = true }, 3500)
+  announcementTimeout = window.setTimeout(() => {
+    output.hidden = true
+    announcement = undefined
+  }, 3500)
 }
 
 function renderPreview() {
@@ -130,6 +145,13 @@ function renderPreview() {
     else input.remove()
   }
   preview.replaceChildren(cleaned)
+  localizePreviewTasks()
+}
+
+function localizePreviewTasks() {
+  for (const input of preview.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
+    input.setAttribute('aria-label', getCopy().taskCheckbox(input.closest('li')?.textContent?.trim() ?? ''))
+  }
 }
 
 function queuePreview() {
@@ -139,7 +161,7 @@ function queuePreview() {
 
 function updateCounts() {
   const count = draft.markdown.replace(/\p{Script=Han}/gu, ' $& ').match(/[\p{L}\p{N}]+/gu)?.length ?? 0
-  metrics.textContent = `${count} 字 · ${draft.markdown.split(/\r\n|\n|\r/).length} 行`
+  metrics.textContent = getCopy().metrics(count, draft.markdown.split(/\r\n|\n|\r/).length)
 }
 
 function updateToolbar(view = source) {
@@ -159,7 +181,7 @@ function updateToolbar(view = source) {
   if (mode === 'split') {
     const cursor = view.state.selection.main.head
     const line = view.state.doc.lineAt(cursor)
-    cursorPosition.textContent = `行 ${line.number}，列 ${cursor - line.from + 1}`
+    cursorPosition.textContent = getCopy().cursor(line.number, cursor - line.from + 1)
   }
 }
 
@@ -179,9 +201,45 @@ const onSourceUpdate: Parameters<typeof sourceState>[3] = update => {
 }
 
 const source = new EditorView({
-  state: sourceState(editableMarkdown(), wrap, numbers, onSourceUpdate),
+  state: sourceState(editableMarkdown(), wrap, numbers, onSourceUpdate, getCopy()),
   parent: element('source-host'),
 })
+
+function applyLanguage() {
+  const copy = getCopy()
+  const metadata = pageMetadata[language]
+  const other = language === 'en' ? 'zh-CN' : 'en'
+  document.documentElement.lang = language
+  document.title = metadata.title
+  document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description)
+  document.querySelector('meta[property="og:title"]')?.setAttribute('content', metadata.title)
+  document.querySelector('meta[property="og:description"]')?.setAttribute('content', metadata.description)
+  document.querySelector('meta[property="og:locale"]')?.setAttribute('content', metadata.locale)
+  document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute('content', pageMetadata[other].locale)
+  const pageUrl = document.querySelector<HTMLLinkElement>(`link[hreflang="${language}"]`)?.href
+  if (pageUrl) {
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', pageUrl)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', pageUrl)
+  }
+  translateShell(app, copy)
+  languageSwitch.href = languageUrls[other].href
+  languageSwitch.hreflang = other
+  languageSwitch.textContent = other === 'en' ? 'English' : '中文'
+  updateStorageLabel()
+  updateCounts()
+  updateToolbar()
+  localizePreviewTasks()
+  localizeMediaDialog()
+  if (announcement) element('announcement').textContent = announcement(copy)
+}
+
+function changeLanguage(next: Language) {
+  if (next === language) return
+  language = next
+  localizeSource(source, getCopy())
+  richSession?.tools.localizeRich(richSession.editor, getCopy())
+  applyLanguage()
+}
 
 async function changeMode(next: Mode) {
   const request = ++modeRequest
@@ -192,7 +250,7 @@ async function changeMode(next: Mode) {
       if (token.type === 'html') containsHtml = true
     })
     if (containsHtml) {
-      announce('这份文档含有 HTML，请在源码模式编辑。')
+      announce(copy => copy.richHtml)
       return
     }
     const existing = richSession
@@ -206,10 +264,10 @@ async function changeMode(next: Mode) {
         const editor = tools.createRichEditor(richHost, editableMarkdown(), () => {
           if (!richSession) return
           changeMarkdown(currentRichMarkdown(richSession))
-        }, () => updateToolbar())
+        }, () => updateToolbar(), getCopy)
         richSession = { editor, tools, initialMarkdown, initialDoc: editor.state.doc }
       } catch {
-        if (request === modeRequest) announce('所见即所得编辑器暂时无法加载，请重试。')
+        if (request === modeRequest) announce(copy => copy.richLoadError)
         return
       }
       element('rich-scroll').scrollTop = 0
@@ -255,7 +313,7 @@ function replaceDocument(next: Document) {
   sourcePrefix = next.markdown.startsWith('\uFEFF') ? '\uFEFF' : ''
   filename.value = draft.name
   applyingDocument = true
-  source.setState(sourceState(editableMarkdown(), wrap, numbers, onSourceUpdate))
+  source.setState(sourceState(editableMarkdown(), wrap, numbers, onSourceUpdate, getCopy()))
   source.scrollDOM.scrollTop = 0
   applyingDocument = false
   persist()
@@ -268,11 +326,11 @@ function replaceDocument(next: Document) {
 
 function canReplaceDocument() {
   return (draft.markdown === baseline.markdown && draft.name === baseline.name)
-    || window.confirm('当前文档有尚未导出的修改。切换文档会替换本机草稿，确定继续？')
+    || window.confirm(getCopy().replaceDraft)
 }
 
 function saveDocument() {
-  const name = draft.name.trim().replace(/[\\/:*?"<>|]/g, '-').replace(/\.+$/g, '') || '未命名'
+  const name = draft.name.trim().replace(/[\\/:*?"<>|]/g, '-').replace(/\.+$/g, '') || getCopy().untitled
   const url = URL.createObjectURL(new Blob([draft.markdown], { type: 'text/markdown;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url
@@ -283,7 +341,7 @@ function saveDocument() {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   baseline = draft
   persist()
-  announce(`已导出 ${name}.md`)
+  announce(copy => copy.exported(`${name}.md`))
 }
 
 function setZoom(value: number) {
@@ -297,10 +355,15 @@ function setZoom(value: number) {
   if (mode === 'split') source.requestMeasure()
 }
 
+function localizeMediaDialog() {
+  const copy = getCopy()
+  element('media-heading').textContent = mediaKind === 'link' ? copy.insertLink : copy.insertImage
+  element('media-text-label').textContent = mediaKind === 'link' ? copy.linkText : copy.altText
+}
+
 function openMedia(kind: 'link' | 'image') {
   mediaKind = kind
-  element('media-heading').textContent = kind === 'link' ? '插入链接' : '插入图片'
-  element('media-text-label').textContent = kind === 'link' ? '显示文字' : '替代文字'
+  localizeMediaDialog()
   if (mode === 'rich' && richSession) {
     const { state } = richSession.editor
     mediaText.value = state.doc.textBetween(state.selection.from, state.selection.to, ' ')
@@ -316,7 +379,7 @@ function openMedia(kind: 'link' | 'image') {
 function handleAction(action: string) {
   switch (action) {
     case 'new':
-      if (canReplaceDocument()) replaceDocument({ name: '未命名', markdown: '' })
+      if (canReplaceDocument()) replaceDocument({ name: getCopy().untitled, markdown: '' })
       return
     case 'open':
       if (canReplaceDocument()) fileInput.click()
@@ -359,7 +422,7 @@ function handleAction(action: string) {
 
   if (action === 'undo') undo(source)
   else if (action === 'redo') redo(source)
-  else if (!runSourceFormat(source, action)) insertSourceBlock(source, action)
+  else if (!runSourceFormat(source, action)) insertSourceBlock(source, action, getCopy().heading)
   source.focus()
 }
 
@@ -376,13 +439,26 @@ app.addEventListener('click', event => {
   if (nextMode) changeMode(nextMode as Mode)
 })
 
+languageSwitch.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const next = language === 'en' ? 'zh-CN' : 'en'
+  window.history.pushState(null, '', languageUrls[next].href)
+  changeLanguage(next)
+})
+
+window.addEventListener('popstate', () => {
+  const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '')
+  changeLanguage(path === languageUrls.en.pathname.replace(/\/$/, '') ? 'en' : 'zh-CN')
+})
+
 filename.addEventListener('input', () => {
   draft = { ...draft, name: filename.value }
   persist()
 })
 
 filename.addEventListener('blur', () => {
-  const name = filename.value.trim() || '未命名'
+  const name = filename.value.trim() || getCopy().untitled
   filename.value = name
   if (name === draft.name) return
   draft = { ...draft, name }
@@ -402,10 +478,10 @@ fileInput.addEventListener('change', async () => {
     const text = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true }).decode(await file.arrayBuffer())
     if (previous !== draft && !canReplaceDocument()) return
     const name = file.name.replace(/\.(md|markdown|mkd|txt)$/i, '')
-    replaceDocument({ name: name || '未命名', markdown: text })
-    announce(`已打开 ${file.name}`)
+    replaceDocument({ name: name || getCopy().untitled, markdown: text })
+    announce(copy => copy.opened(file.name))
   } catch {
-    announce('无法打开文件，请选择 UTF-8 编码的 Markdown 文件。')
+    announce(copy => copy.invalidFile)
   }
 })
 
@@ -441,7 +517,6 @@ document.addEventListener('keydown', event => {
 })
 
 persist()
+applyLanguage()
 renderPreview()
-updateCounts()
-updateToolbar()
 setZoom(100)

@@ -6,6 +6,7 @@ import { Markdown } from '@tiptap/markdown'
 import StarterKit from '@tiptap/starter-kit'
 import { Marked, type marked } from 'marked'
 import { headingLevelFor, headingLevels } from './headings'
+import type { Copy } from './i18n'
 
 const formats = {
   bold: 'bold',
@@ -19,7 +20,11 @@ const formats = {
   paragraph: 'paragraph',
 }
 
-export function createRichEditor(element: HTMLElement, markdown: string, onChange: () => void, onTransaction: () => void) {
+function richEditorProps(copy: Copy) {
+  return { attributes: { class: 'prose', 'aria-label': copy.richEditor } }
+}
+
+export function createRichEditor(element: HTMLElement, markdown: string, onChange: () => void, onTransaction: () => void, getCopy: () => Copy) {
   // Tiptap registers custom tokenizers on this parser. Each editor needs its own instance.
   const parser = new Marked({ gfm: true })
   return new Editor({
@@ -31,16 +36,34 @@ export function createRichEditor(element: HTMLElement, markdown: string, onChang
         heading: { levels: [...headingLevels] },
       }),
       TaskList,
-      TaskItem.configure({ nested: true, HTMLAttributes: { 'data-type': 'taskItem' } }),
+      TaskItem.configure({
+        nested: true,
+        HTMLAttributes: { 'data-type': 'taskItem' },
+        a11y: { checkboxLabel: node => getCopy().taskCheckbox(node.textContent) },
+      }),
       TableKit.configure({ table: { resizable: false } }),
       Image,
       Markdown.configure({ marked: parser as unknown as typeof marked }),
     ],
     content: markdown,
     contentType: 'markdown',
-    editorProps: { attributes: { class: 'prose', 'aria-label': '所见即所得编辑区' } },
+    editorProps: richEditorProps(getCopy()),
     onUpdate: onChange,
     onTransaction,
+  })
+}
+
+export function localizeRich(editor: Editor, copy: Copy) {
+  editor.setOptions({ editorProps: richEditorProps(copy) })
+  editor.state.doc.descendants((node, position) => {
+    if (node.type.name !== 'taskItem') return
+    const item = editor.view.nodeDOM(position)
+    if (!(item instanceof HTMLElement)) return
+
+    const label = copy.taskCheckbox(node.textContent)
+    item.querySelector(':scope > label > input')?.setAttribute('aria-label', label)
+    const accessibleText = item.querySelector(':scope > label > span')
+    if (accessibleText) accessibleText.textContent = label
   })
 }
 

@@ -5,6 +5,7 @@ import { EditorView, keymap } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { basicSetup } from 'codemirror'
 import { headingLevelFor } from './headings'
+import type { Copy } from './i18n'
 
 const headingPattern = /^ {0,3}#{1,6}(?:[ \t]+|$)/
 
@@ -32,8 +33,20 @@ const highlight = HighlightStyle.define([
 const withoutLineNumbers = EditorView.theme({ '.cm-gutter.cm-lineNumbers': { display: 'none !important' } })
 export const wrapping = new Compartment()
 export const numbering = new Compartment()
+const locale = new Compartment()
 
-export function sourceState(text: string, wrap: boolean, numbers: boolean, onUpdate: Parameters<typeof EditorView.updateListener.of>[0]) {
+function sourceLocale(copy: Copy) {
+  return [
+    EditorState.phrases.of(copy.editorPhrases),
+    EditorView.contentAttributes.of({ 'aria-label': copy.sourceEditor, spellcheck: 'false' }),
+  ]
+}
+
+export function localizeSource(view: EditorView, copy: Copy) {
+  view.dispatch({ effects: locale.reconfigure(sourceLocale(copy)) })
+}
+
+export function sourceState(text: string, wrap: boolean, numbers: boolean, onUpdate: Parameters<typeof EditorView.updateListener.of>[0], copy: Copy) {
   return EditorState.create({
     doc: normalizeLineEndings(text),
     extensions: [
@@ -46,7 +59,7 @@ export function sourceState(text: string, wrap: boolean, numbers: boolean, onUpd
       syntaxHighlighting(highlight),
       wrapping.of(wrap ? EditorView.lineWrapping : []),
       numbering.of(numbers ? [] : withoutLineNumbers),
-      EditorView.contentAttributes.of({ 'aria-label': 'Markdown 源码编辑区', spellcheck: 'false' }),
+      locale.of(sourceLocale(copy)),
       EditorView.updateListener.of(onUpdate),
     ],
   })
@@ -179,7 +192,7 @@ export function runSourceFormat(view: EditorView, kind: string) {
   return false
 }
 
-export function insertSourceBlock(view: EditorView, kind: string) {
+export function insertSourceBlock(view: EditorView, kind: string, heading: Copy['heading']) {
   const { from, to } = view.state.selection.main
   const selected = view.state.sliceDoc(from, to)
   const previous = view.state.sliceDoc(Math.max(0, from - 2), from)
@@ -197,7 +210,7 @@ export function insertSourceBlock(view: EditorView, kind: string) {
       break
     }
     case 'table':
-      content = '| 标题 1 | 标题 2 | 标题 3 |\n| --- | --- | --- |\n|  |  |  |'
+      content = `| ${[1, 2, 3].map(heading).join(' | ')} |\n| --- | --- | --- |\n|  |  |  |`
       cursor = 2
       break
     case 'rule':
