@@ -5,7 +5,7 @@ function configuredSiteUrl(value: string | undefined) {
   if (!value) return
   const url = new URL(value)
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-    throw new Error('INKPAGE_SITE_URL must be an HTTP(S) base URL without credentials, a query, or a fragment.')
+    throw new Error('OWLOFFICE_MARKDOWN_SITE_URL must be an HTTP(S) base URL without credentials, a query, or a fragment.')
   }
   if (!url.pathname.endsWith('/')) url.pathname += '/'
   return url
@@ -19,7 +19,7 @@ function searchMetadata(siteUrl: URL | undefined): Plugin {
   }
 
   return {
-    name: 'inkpage-search-metadata',
+    name: 'owloffice-markdown-search-metadata',
     transformIndexHtml(_, context) {
       const language = context.filename.replaceAll('\\', '/').endsWith('/en/index.html') ? 'en' : 'zh-CN'
       const metadata = pageMetadata[language]
@@ -28,7 +28,7 @@ function searchMetadata(siteUrl: URL | undefined): Plugin {
         { tag: 'title', children: metadata.title },
         { tag: 'meta', attrs: { name: 'description', content: metadata.description } },
         { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
-        { tag: 'meta', attrs: { property: 'og:site_name', content: 'Inkpage | 墨页' } },
+        { tag: 'meta', attrs: { property: 'og:site_name', content: 'OwlOffice Markdown' } },
         { tag: 'meta', attrs: { property: 'og:title', content: metadata.title } },
         { tag: 'meta', attrs: { property: 'og:description', content: metadata.description } },
         { tag: 'meta', attrs: { property: 'og:locale', content: metadata.locale } },
@@ -63,10 +63,10 @@ function searchMetadata(siteUrl: URL | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const environment = loadEnv(mode, '.', 'INKPAGE_')
+  const environment = loadEnv(mode, '.', 'OWLOFFICE_MARKDOWN_')
   return {
     base: './',
-    plugins: [searchMetadata(configuredSiteUrl(environment.INKPAGE_SITE_URL))],
+    plugins: [searchMetadata(configuredSiteUrl(environment.OWLOFFICE_MARKDOWN_SITE_URL))],
     build: {
       license: { fileName: 'THIRD_PARTY_LICENSES.md' },
       rollupOptions: {

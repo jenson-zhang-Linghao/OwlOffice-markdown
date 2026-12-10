@@ -2,19 +2,19 @@ export type Language = 'zh-CN' | 'en'
 
 export const pageMetadata = {
   'zh-CN': {
-    title: '墨页 Inkpage｜Markdown 编辑器、实时预览与所见即所得',
-    description: '墨页是一款中英文浏览器 Markdown 编辑器，支持源码与实时预览左右对照、所见即所得、表格和任务列表。本地保存草稿，可导入和导出 Markdown 文件。',
+    title: 'OwlOffice Markdown｜在线编辑器、实时预览与所见即所得',
+    description: 'OwlOffice Markdown 是一款中英文浏览器 Markdown 编辑器，支持源码与实时预览左右对照、所见即所得、表格和任务列表。本地保存草稿，可导入和导出 Markdown 文件。',
     locale: 'zh_CN',
   },
   en: {
-    title: 'Inkpage Markdown Editor | Live Preview and WYSIWYG',
-    description: 'Inkpage is a bilingual Markdown editor for the browser, with side-by-side live preview, WYSIWYG editing, tables, task lists, local drafts, and Markdown import and export.',
+    title: 'OwlOffice Markdown Editor | Live Preview and WYSIWYG',
+    description: 'OwlOffice Markdown is a bilingual Markdown editor for the browser, with side-by-side live preview, WYSIWYG editing, tables, task lists, local drafts, and Markdown import and export.',
     locale: 'en_US',
   },
 }
 
 const chinese = {
-  brand: '墨页',
+  brand: 'OwlOffice Markdown',
   language: '切换到英文',
   fileName: '文件名称',
   quickActions: '快捷操作',
@@ -94,7 +94,7 @@ export type Copy = typeof chinese
 export type TextKey = { [Key in keyof Copy]: Copy[Key] extends string ? Key : never }[keyof Copy]
 
 const english: Copy = {
-  brand: 'Inkpage',
+  brand: 'OwlOffice Markdown',
   language: 'Switch to Chinese',
   fileName: 'File name',
   quickActions: 'Quick actions',

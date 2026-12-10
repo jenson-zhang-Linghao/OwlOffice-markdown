@@ -1,8 +1,8 @@
-# Inkpage Markdown Editor
+# OwlOffice Markdown Editor
 
-[Live demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/en/) · [中文 Demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/) · [中文文档](README.md)
+[Live demo](https://jenson-zhang-linghao.github.io/OwlOffice-markdown/en/) · [中文 Demo](https://jenson-zhang-linghao.github.io/OwlOffice-markdown/) · [中文文档](README.md)
 
-Inkpage (墨页) is a bilingual Markdown editor for the browser. Write Markdown next to a live preview, or edit the formatted page directly in WYSIWYG mode. Both modes work with the same Markdown document.
+OwlOffice Markdown is a bilingual Markdown editor for the browser. Write Markdown next to a live preview, or edit the formatted page directly in WYSIWYG mode. Both modes work with the same Markdown document.
 
 ## Features
 
@@ -19,15 +19,15 @@ Inkpage (墨页) is a bilingual Markdown editor for the browser. Write Markdown 
 
 ### Side-by-side Markdown editing
 
-![Inkpage with Markdown source and line numbers on the left and a live preview of lists, tasks, and a table on the right](docs/screenshots/split-mode-en.png)
+![OwlOffice Markdown with Markdown source and line numbers on the left and a live preview of lists, tasks, and a table on the right](docs/screenshots/split-mode-en.png)
 
 ### WYSIWYG editing
 
-![Inkpage displaying an editable document with headings, task checkboxes, and a table](docs/screenshots/visual-mode-en.png)
+![OwlOffice Markdown displaying an editable document with headings, task checkboxes, and a table](docs/screenshots/visual-mode-en.png)
 
 ## How it works
 
-Inkpage is built with TypeScript and Vite. The browser handles file opening, editing, draft storage, and export. The app can be served from a static host.
+OwlOffice Markdown is built with TypeScript and Vite. The browser handles file opening, editing, draft storage, and export. The app can be served from a static host.
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ The repository's [GitHub Pages workflow](.github/workflows/pages.yml) updates th
 The Chinese page uses the site root, and the English page uses `en/`. Both pages include an HTML product description, a localized title and search description, and Open Graph metadata. Use the actual public base URL, including a subdirectory if the site has one.
 
 ```sh
-INKPAGE_SITE_URL=https://example.com/inkpage/ npm run build
+OWLOFFICE_MARKDOWN_SITE_URL=https://example.com/owloffice-markdown/ npm run build
 ```
 
 With that setting, the build includes a canonical URL and reciprocal `hreflang` links on each page and writes `dist/sitemap.xml`. After hosting `dist/` publicly, submit the sitemap to search engines. [Localized pages](https://developers.google.com/search/docs/specialty/international/localized-versions) · [Sitemap guide](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)

@@ -1,8 +1,8 @@
-# 墨页 Inkpage｜Markdown 编辑器
+# OwlOffice Markdown｜在线编辑器
 
-[在线 Demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/) · [English demo](https://jenson-zhang-linghao.github.io/hump-office-markdown/en/) · [English documentation](README.en.md)
+[在线 Demo](https://jenson-zhang-linghao.github.io/OwlOffice-markdown/) · [English demo](https://jenson-zhang-linghao.github.io/OwlOffice-markdown/en/) · [English documentation](README.en.md)
 
-墨页是一款中英文双语浏览器 Markdown 编辑器。可以对照实时预览编写源码，也可以在所见即所得（WYSIWYG）模式中直接编辑排版后的文档。两种模式共用同一份 Markdown，适合写项目文档、会议纪要和日常笔记。
+OwlOffice Markdown 是一款中英文双语浏览器 Markdown 编辑器。可以对照实时预览编写源码，也可以在所见即所得（WYSIWYG）模式中直接编辑排版后的文档。两种模式共用同一份 Markdown，适合写项目文档、会议纪要和日常笔记。
 
 ## 产品功能
 
@@ -19,11 +19,11 @@
 
 ### 左右对照
 
-![墨页左右对照界面，左侧显示带行号的 Markdown 源码，右侧显示标题、列表、任务和表格的实时预览](docs/screenshots/split-mode.png)
+![OwlOffice Markdown 左右对照界面，左侧显示带行号的 Markdown 源码，右侧显示标题、列表、任务和表格的实时预览](docs/screenshots/split-mode.png)
 
 ### 所见即所得
 
-![墨页所见即所得界面，工具栏下方是一张可以直接编辑的文档页面](docs/screenshots/visual-mode.png)
+![OwlOffice Markdown 所见即所得界面，工具栏下方是一张可以直接编辑的文档页面](docs/screenshots/visual-mode.png)
 
 ## 工作原理
 
@@ -72,7 +72,7 @@ npm run preview
 中文入口位于站点根路径，英文入口位于 `en/`。两页都包含静态可读的产品简介、各自的标题、搜索描述和社交分享元数据。部署时使用实际公开网址，包含子路径（如有）。
 
 ```sh
-INKPAGE_SITE_URL=https://example.com/inkpage/ npm run build
+OWLOFFICE_MARKDOWN_SITE_URL=https://example.com/owloffice-markdown/ npm run build
 ```
 
 将示例网址替换为真实网址。配置后，构建会生成两种语言各自的规范网址（`canonical`）、互相指向的语言链接（`hreflang`）和 `dist/sitemap.xml`。公开托管 `dist/` 后，可将站点地图提交到搜索引擎。 [Google 的双语页面指南](https://developers.google.com/search/docs/specialty/international/localized-versions) · [站点地图指南](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
